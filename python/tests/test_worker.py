@@ -35,3 +35,12 @@ def test_task_echo_and_auth() -> None:
     assert ok.json()["result"]["echo"] == {"msg": "hi"}
 
     worker.API_KEY = ""
+
+
+def test_transcribe_handler_missing_audio() -> None:
+    client = TestClient(worker.app)
+    resp = client.post("/task/run", json={"task": "transcribe", "payload": {}})
+    assert resp.status_code == 200
+    result = resp.json()["result"]
+    assert result["ok"] is False
+    assert "audio_b64" in result["error"]
