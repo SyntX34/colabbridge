@@ -35,7 +35,9 @@ PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 OutputDir={#MyOutputDir}
 OutputBaseFilename=ColabBridge-Setup-{#MyAppVersion}-{#MyArch}
+#if FileExists("..\assets\icon.ico")
 SetupIconFile=..\assets\icon.ico
+#endif
 UninstallDisplayIcon={app}\{#MyAppExeName}
 LicenseFile=..\LICENSE
 Compression=lzma2

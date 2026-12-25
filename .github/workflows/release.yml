@@ -95,7 +95,7 @@ jobs:
           Compress-Archive -Path "$stage\*" -DestinationPath "$out\ColabBridge-$ver-windows-$arch.zip" -Force
 
           $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
-          if ((Test-Path $iscc) -and (Test-Path "assets\icon.ico")) {
+          if (Test-Path $iscc) {
             & $iscc "/DMyAppVersion=$ver" "/DMyArch=$arch" "/DMySourceDir=..\$stage" "/DMyOutputDir=..\$out" "installer\setup.iss"
           }
 
@@ -128,6 +128,7 @@ jobs:
           cp -r cpp/include/colabbridge "$STAGE/include/"
           cp config.example.json README.md LICENSE "$STAGE/"
           tar -czf "$OUT/ColabBridge-${VER}-macos-${ARCH}.tar.gz" -C "$STAGE" .
+          hdiutil create -volname "ColabBridge" -srcfolder "$STAGE" -ov -format UDZO "$OUT/ColabBridge-${VER}-macos-${ARCH}.dmg"
 
       - name: Upload C++ artifacts
         uses: actions/upload-artifact@v4
