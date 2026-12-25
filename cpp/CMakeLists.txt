@@ -22,7 +22,7 @@ include(FetchContent)
 # Disable cpp-httplib optional OpenSSL requirement by default so builds work
 # cleanly out of the box on Windows and Linux without extra system SDKs.
 set(HTTPLIB_REQUIRE_OPENSSL OFF CACHE BOOL "" FORCE)
-set(HTTPLIB_USE_OPENSSL_IF_AVAILABLE ON CACHE BOOL "" FORCE)
+set(HTTPLIB_USE_OPENSSL_IF_AVAILABLE ON CACHE BOOL "")
 
 FetchContent_Declare(
     httplib
