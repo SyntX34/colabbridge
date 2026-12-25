@@ -140,7 +140,7 @@ void cb_stop_hot_reload(cb_client_t* client) {
 }
 
 const char* cb_version(void) {
-    return "1.0.0";
+    return "1.1.0";
 }
 
 } /* extern "C" */

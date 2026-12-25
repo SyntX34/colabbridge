@@ -227,39 +227,45 @@ ApiResponse Client::PerformRequest(const std::string& method,
 
     for (int attempt = 1; attempt <= max_attempts; ++attempt) {
         response.attempts = attempt;
-        httplib::Client cli(origin);
+        try {
+            httplib::Client cli(origin);
 
-        int timeout_sec = (cfg.timeout_ms + 999) / 1000;
-        if (timeout_sec < 1) {
-            timeout_sec = 1;
-        }
-        cli.set_connection_timeout(timeout_sec, 0);
-        cli.set_read_timeout(timeout_sec, 0);
-        cli.set_write_timeout(timeout_sec, 0);
-        cli.set_follow_location(true);
-
-        httplib::Result res;
-        if (method == "GET") {
-            res = cli.Get(target_path, headers);
-        } else {
-            res = cli.Post(target_path, headers, json_body, "application/json");
-        }
-
-        if (res) {
-            response.status_code = res->status;
-            response.body = res->body;
-            if (res->status >= 200 && res->status < 300) {
-                response.ok = true;
-                response.error.clear();
-                return response;
+            int timeout_sec = (cfg.timeout_ms + 999) / 1000;
+            if (timeout_sec < 1) {
+                timeout_sec = 1;
             }
-            response.error = "HTTP status " + std::to_string(res->status);
-            /* Avoid retrying client errors such as 400/401/403/404. */
-            if (res->status >= 400 && res->status < 500) {
-                return response;
+            cli.set_connection_timeout(timeout_sec, 0);
+            cli.set_read_timeout(timeout_sec, 0);
+            cli.set_write_timeout(timeout_sec, 0);
+            cli.set_follow_location(true);
+
+            httplib::Result res;
+            if (method == "GET") {
+                res = cli.Get(target_path, headers);
+            } else {
+                res = cli.Post(target_path, headers, json_body, "application/json");
             }
-        } else {
-            response.error = httplib::to_string(res.error());
+
+            if (res) {
+                response.status_code = res->status;
+                response.body = res->body;
+                if (res->status >= 200 && res->status < 300) {
+                    response.ok = true;
+                    response.error.clear();
+                    return response;
+                }
+                response.error = "HTTP status " + std::to_string(res->status);
+                /* Avoid retrying client errors such as 400/401/403/404. */
+                if (res->status >= 400 && res->status < 500) {
+                    return response;
+                }
+            } else {
+                response.error = httplib::to_string(res.error());
+            }
+        } catch (const std::exception& ex) {
+            response.status_code = 0;
+            response.error = std::string("Request failed: ") + ex.what();
+            return response;
         }
 
         if (attempt < max_attempts && cfg.retry_backoff_ms > 0) {

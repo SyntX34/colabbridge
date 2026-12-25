@@ -26,7 +26,7 @@ int main() {
     assert(!bad_payload.error.empty());
 
     /* Verify C ABI create/version/destroy cycle. */
-    assert(std::strcmp(cb_version(), "1.0.0") == 0);
+    assert(std::strcmp(cb_version(), "1.1.0") == 0);
     cb_client_t* c_client = cb_client_create("http://127.0.0.1:19999", "test-key", 1000, 0);
     assert(c_client != nullptr);
     cb_client_destroy(c_client);
