@@ -1,0 +1,44 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug: colabbridge_gateway (Windows)",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/Release/colabbridge_gateway.exe",
+      "args": ["--config", "${workspaceFolder}/config.json"],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Debug: quickstart (Windows)",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/Release/quickstart.exe",
+      "args": ["${workspaceFolder}/config.json"],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Debug: colabbridge_gateway (Linux)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/colabbridge_gateway",
+      "args": ["--config", "${workspaceFolder}/config.json"],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}",
+      "MIMode": "gdb"
+    },
+    {
+      "name": "Debug: Python Worker",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/python/worker.py",
+      "cwd": "${workspaceFolder}/python",
+      "console": "integratedTerminal",
+      "envFile": "${workspaceFolder}/python/.env"
+    }
+  ]
+}

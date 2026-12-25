@@ -1,0 +1,41 @@
+# Secrets and local configs
+.env
+.env.*
+!.env.example
+config.json
+*.pem
+*.key
+
+# Build outputs
+build/
+dist/
+out/
+bin/
+obj/
+*.exe
+*.dll
+*.so
+*.dylib
+*.a
+*.lib
+*.pdb
+*.obj
+*.o
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# IDEs and OS
+.vs/
+.idea/
+*.user
+*.suo
+.DS_Store
+Thumbs.db

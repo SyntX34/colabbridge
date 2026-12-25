@@ -1,0 +1,63 @@
+name: CI - C++20
+
+on:
+  push:
+    branches: [ main, master, dev ]
+    paths:
+      - "cpp/**"
+      - ".github/workflows/ci-cpp.yml"
+  pull_request:
+    branches: [ main, master ]
+    paths:
+      - "cpp/**"
+      - ".github/workflows/ci-cpp.yml"
+
+jobs:
+  build-and-test:
+    name: C++20 (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-x64
+            os: windows-latest
+            cmake_args: -A x64
+            cross: false
+          - name: windows-x86
+            os: windows-latest
+            cmake_args: -A Win32
+            cross: false
+          - name: linux-x86_64
+            os: ubuntu-latest
+            cmake_args: ""
+            cross: false
+          - name: linux-x86
+            os: ubuntu-latest
+            cmake_args: -DCMAKE_C_FLAGS=-m32 -DCMAKE_CXX_FLAGS=-m32
+            cross: true
+          - name: macos-arm64
+            os: macos-latest
+            cmake_args: ""
+            cross: false
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install 32-bit Linux toolchain
+        if: matrix.name == 'linux-x86'
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib g++-multilib
+
+      - name: Configure CMake
+        run: cmake -S cpp -B build -DCMAKE_BUILD_TYPE=Release ${{ matrix.cmake_args }}
+
+      - name: Build (Release)
+        run: cmake --build build --config Release
+
+      - name: Run CTest
+        if: "!matrix.cross"
+        run: ctest --test-dir build --output-on-failure -C Release

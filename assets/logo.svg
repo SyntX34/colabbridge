@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="ColabBridge Logo">
+  <defs>
+    <linearGradient id="cb-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="44" fill="#0F172A"/>
+  <!-- Left node: C++ client -->
+  <rect x="44" y="88" width="56" height="80" rx="14" fill="none" stroke="#3B82F6" stroke-width="10"/>
+  <circle cx="72" cy="128" r="10" fill="#3B82F6"/>
+  <!-- Right node: GPU compute core -->
+  <rect x="156" y="88" width="56" height="80" rx="14" fill="none" stroke="#10B981" stroke-width="10"/>
+  <rect x="174" y="114" width="20" height="28" rx="4" fill="#10B981"/>
+  <!-- Bridge link -->
+  <path d="M100 128 H156" stroke="url(#cb-grad)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M106 106 Q128 84 150 106" fill="none" stroke="url(#cb-grad)" stroke-width="6" stroke-linecap="round" opacity="0.8"/>
+  <path d="M106 150 Q128 172 150 150" fill="none" stroke="url(#cb-grad)" stroke-width="6" stroke-linecap="round" opacity="0.8"/>
+</svg>

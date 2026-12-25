@@ -1,0 +1,9 @@
+{
+  "base_url": "https://your-tunnel-url.trycloudflare.com",
+  "api_key": "replace-with-your-secret-api-key",
+  "timeout_ms": 15000,
+  "max_retries": 3,
+  "retry_backoff_ms": 500,
+  "hot_reload": true,
+  "reload_interval_ms": 2000
+}
