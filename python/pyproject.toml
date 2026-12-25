@@ -6,7 +6,6 @@ build-backend = "setuptools.build_meta"
 name = "colabbridge-worker"
 version = "1.0.0"
 description = "Remote GPU FastAPI worker for ColabBridge"
-readme = "../README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 dependencies = [
