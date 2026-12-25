@@ -25,8 +25,17 @@ def _segments_to_srt(segments: list[dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
-def _get_model(model_name: str, device: str, compute_type: str) -> Any:
-    key = (model_name, device, compute_type)
+def _get_openai_model(model_name: str, device: str) -> Any:
+    key = ("openai-whisper", model_name, device)
+    if key not in _MODEL_CACHE:
+        import whisper
+
+        _MODEL_CACHE[key] = whisper.load_model(model_name, device=device)
+    return _MODEL_CACHE[key]
+
+
+def _get_faster_model(model_name: str, device: str, compute_type: str) -> Any:
+    key = ("faster-whisper", model_name, f"{device}:{compute_type}")
     if key not in _MODEL_CACHE:
         from faster_whisper import WhisperModel
 
@@ -39,30 +48,18 @@ def _get_model(model_name: str, device: str, compute_type: str) -> Any:
 
 
 def handle(payload: dict[str, Any]) -> dict[str, Any]:
-    """Optional faster-whisper transcription handler for LiveSubtitle offloading."""
+    """Optional Whisper transcription handler (defaults to openai-whisper)."""
     audio_b64 = payload.get("audio_b64", "")
     if not audio_b64:
         return {"ok": False, "error": "Missing 'audio_b64' field in payload"}
 
-    try:
-        import faster_whisper  # noqa: F401
-    except ImportError:
-        return {
-            "ok": False,
-            "error": (
-                "faster-whisper is not installed on this worker. "
-                "Install it with: pip install faster-whisper"
-            ),
-        }
-
+    backend = str(payload.get("backend", os.getenv("WHISPER_BACKEND", "openai-whisper"))).lower()
     model_name = str(payload.get("model", "large-v3"))
     device = str(payload.get("device", os.getenv("WHISPER_DEVICE", "cuda")))
-    compute_type = str(payload.get("compute_type", "float16" if device == "cuda" else "int8"))
     language = payload.get("language") or None
     task = str(payload.get("task", "transcribe"))
     beam_size = int(payload.get("beam_size", 5))
-    vad_filter = bool(payload.get("vad_filter", True))
-    suffix = str(payload.get("ext", ".wav"))
+    suffix = str(payload.get("ext", ".mp3"))
 
     raw_audio = base64.b64decode(audio_b64)
     tmp_path = ""
@@ -71,28 +68,65 @@ def handle(payload: dict[str, Any]) -> dict[str, Any]:
             tmp.write(raw_audio)
             tmp_path = tmp.name
 
-        model = _get_model(model_name, device, compute_type)
-        raw_segments, info = model.transcribe(
-            tmp_path,
-            language=language,
-            task=task,
-            beam_size=beam_size,
-            vad_filter=vad_filter,
-        )
+        if backend == "faster-whisper":
+            try:
+                import faster_whisper  # noqa: F401
+            except ImportError:
+                return {
+                    "ok": False,
+                    "error": "faster-whisper is not installed. Run: pip install faster-whisper",
+                }
+            compute_type = str(
+                payload.get("compute_type", "float16" if device == "cuda" else "int8")
+            )
+            vad_filter = bool(payload.get("vad_filter", True))
+            model = _get_faster_model(model_name, device, compute_type)
+            raw_segments, info = model.transcribe(
+                tmp_path,
+                language=language,
+                task=task,
+                beam_size=beam_size,
+                vad_filter=vad_filter,
+            )
+            segments = [
+                {"start": float(seg.start), "end": float(seg.end), "text": str(seg.text)}
+                for seg in raw_segments
+            ]
+            detected_lang = getattr(info, "language", language)
+            duration = float(getattr(info, "duration", 0.0))
+        else:
+            try:
+                import whisper  # noqa: F401
+            except ImportError:
+                return {
+                    "ok": False,
+                    "error": "openai-whisper is not installed. Run: pip install -U openai-whisper",
+                }
+            model = _get_openai_model(model_name, device)
+            result = model.transcribe(
+                tmp_path,
+                language=language,
+                task=task,
+                beam_size=beam_size,
+                fp16=(device == "cuda"),
+            )
+            segments = [
+                {
+                    "start": float(seg["start"]),
+                    "end": float(seg["end"]),
+                    "text": str(seg["text"]),
+                }
+                for seg in result.get("segments", [])
+            ]
+            detected_lang = result.get("language", language)
+            duration = segments[-1]["end"] if segments else 0.0
 
-        segments: list[dict[str, Any]] = [
-            {
-                "start": float(seg.start),
-                "end": float(seg.end),
-                "text": str(seg.text),
-            }
-            for seg in raw_segments
-        ]
         return {
             "ok": True,
+            "backend": backend,
             "model": model_name,
-            "language": getattr(info, "language", language),
-            "duration": float(getattr(info, "duration", 0.0)),
+            "language": detected_lang,
+            "duration": duration,
             "segments": segments,
             "srt": _segments_to_srt(segments),
         }
