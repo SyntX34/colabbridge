@@ -7,7 +7,7 @@ name = "colabbridge-worker"
 version = "1.0.0"
 description = "Remote GPU FastAPI worker for ColabBridge"
 readme = "../README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 dependencies = [
     "fastapi>=0.115.0",
@@ -25,3 +25,4 @@ select = ["E", "F", "I", "W"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]

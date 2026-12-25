@@ -34,7 +34,7 @@ jobs:
             cross: false
           - name: linux-x86
             os: ubuntu-latest
-            cmake_args: -DCMAKE_C_FLAGS=-m32 -DCMAKE_CXX_FLAGS=-m32
+            cmake_args: -DCMAKE_C_FLAGS=-m32 -DCMAKE_CXX_FLAGS=-m32 -DHTTPLIB_USE_OPENSSL_IF_AVAILABLE=OFF
             cross: true
           - name: macos-arm64
             os: macos-latest
@@ -43,7 +43,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Install 32-bit Linux toolchain
         if: matrix.name == 'linux-x86'
